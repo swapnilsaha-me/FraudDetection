@@ -1,0 +1,4 @@
+flask>=2.2,<4
+pandas>=1.5,<3
+numpy>=1.23
+pyarrow>=12

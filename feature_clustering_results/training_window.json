@@ -1,0 +1,16 @@
+{
+  "training_mode": "separate_training_file",
+  "train_cutoff_exclusive": null,
+  "source_transactions": "/home/amallik/financial_fraud_codes_fixed/output/pilot/synthetic_transactions.csv",
+  "training_transaction_count": 112425,
+  "history_start_timestamp": "2022-08-01 00:00:40",
+  "history_end_timestamp": "2023-01-12 23:59:48",
+  "start_date": "2022-08-01",
+  "end_date": "2023-01-12",
+  "observed_days": 165,
+  "complete_calendar_years": 0,
+  "daily_frequency_definition": "all-calendar-day mean; active-day p95/burstiness retained separately",
+  "monthly_frequency_definition": "median calendar-month count normalized for observed days; zero months included; short partial months excluded",
+  "annual_frequency_definition": "median full calendar-year count when available, otherwise annualized N/observed_days * 365 estimate",
+  "note": "Full separate training CSV is used when cutoff is omitted. Annual frequency and credit expense are ANNUALIZED estimates if span < 365 days."
+}

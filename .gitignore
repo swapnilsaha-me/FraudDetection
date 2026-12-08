@@ -16,3 +16,31 @@ backend/model/
 # Frontend (React + Vite)
 frontend/node_modules/
 frontend/dist/
+# Generated research outputs
+/output/
+
+# Large database files and associated temporary files
+/feature_clustering_results/feature_engineering.duckdb*
+/app/backend/data/csv_browser.sqlite3*
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+
+# Credentials and SSH keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+avd_math_project*
+
+# Temporary files
+*.tmp
+*.log

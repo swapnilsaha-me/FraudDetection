@@ -1,0 +1,49 @@
+{
+  "algorithm": "cluster-wise Ledoit-Wolf regularized Mahalanobis",
+  "n_profiles": 1000000,
+  "k": 7,
+  "features": 50,
+  "calibration_quantile": 0.99,
+  "seed": 42,
+  "fit_counts": [
+    123572,
+    133177,
+    108275,
+    105565,
+    125119,
+    103894,
+    100457
+  ],
+  "calibration_counts": [
+    30932,
+    33588,
+    27128,
+    26315,
+    31100,
+    26133,
+    24745
+  ],
+  "ledoit_wolf_shrinkage": [
+    5.1514987750793865e-05,
+    4.5753683713784875e-05,
+    7.352147387472925e-05,
+    7.286190575019415e-05,
+    4.805843445170538e-05,
+    7.532915179636456e-05,
+    7.511854882195333e-05
+  ],
+  "thresholds": [
+    6.761482406798806,
+    7.014389682003103,
+    8.678878743279142,
+    11.625268212484764,
+    6.825948668131448,
+    8.985827281221539,
+    8.938071311138744
+  ],
+  "limitations": [
+    "K-means centroids were fit using the full original population; calibration is not fully independent.",
+    "Customer-profile anomaly score, not transaction-level fraud probability.",
+    "Production thresholds require time-separated trusted legitimate validation profiles."
+  ]
+}
