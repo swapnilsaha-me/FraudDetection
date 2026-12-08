@@ -8,15 +8,23 @@ async function request(path, options = {}) {
     ...options,
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  if (!res.ok) {
+    const err = new Error(data.error || `Request failed (${res.status})`);
+    err.fields = data.fields || {}; // per-field validation messages from /api/predict
+    throw err;
+  }
   return data;
 }
 
 export const api = {
   meta: () => request("/api/meta"),
-  users: () => request("/api/users"),
-  user: (userId) => request(`/api/users/${userId}`),
+  persons: () => request("/api/persons"),
+  person: (personId) => request(`/api/persons/${encodeURIComponent(personId)}`),
   model: () => request("/api/model"),
+  nextTransactionId: () => request("/api/next-transaction-id"),
+  // txn = { person_id, timestamp, transaction_type,
+  //         amount_usd, original_currency, receiving_currency }
+  // The response's transaction.transaction_id is the ID the backend assigned.
   predict: (txn) => request("/api/predict", { method: "POST", body: JSON.stringify(txn) }),
   reset: () => request("/api/reset", { method: "POST" }),
 };

@@ -4,8 +4,8 @@ Train the fraud detection model.
 Run:  python backend/train_model.py
 
 Steps:
-  1. load users.csv + transactions.csv
-  2. build features for every transaction (using only that user's earlier history)
+  1. load persons.csv + transactions.csv
+  2. build features for every transaction (using only that person's earlier history)
   3. split 80% train / 20% test (stratified, so both sets contain fraud)
   4. train a Random Forest classifier
   5. print + save evaluation metrics, and save the model to backend/model/
@@ -30,7 +30,7 @@ from sklearn.metrics import (
 )
 from sklearn.model_selection import train_test_split
 
-from config import FRAUD_THRESHOLD, METRICS_PATH, MODEL_DIR, MODEL_PATH, RANDOM_SEED, TRANSACTIONS_CSV, USERS_CSV
+from config import FRAUD_THRESHOLD, METRICS_PATH, MODEL_DIR, MODEL_PATH, RANDOM_SEED, PERSONS_CSV, TRANSACTIONS_CSV
 from features import FEATURE_COLUMNS, build_features
 
 
@@ -45,15 +45,15 @@ def make_model():
 
 
 def build_dataset():
-    users = pd.read_csv(USERS_CSV).set_index("user_id").to_dict("index")
-    txns = pd.read_csv(TRANSACTIONS_CSV).sort_values(["user_id", "timestamp"])
+    persons = pd.read_csv(PERSONS_CSV, keep_default_na=False).set_index("person_id").to_dict("index")
+    txns = pd.read_csv(TRANSACTIONS_CSV).sort_values(["person_id", "timestamp"])
 
     rows, labels = [], []
-    for user_id, group in txns.groupby("user_id"):
-        user = users[user_id]
+    for person_id, group in txns.groupby("person_id"):
+        person = persons[person_id]
         history = []
         for t in group.to_dict("records"):
-            rows.append(build_features(user, t, history))
+            rows.append(build_features(person, t, history))
             labels.append(int(t["is_fraud"]))
             history.append(t)
     return pd.DataFrame(rows)[FEATURE_COLUMNS], pd.Series(labels, name="is_fraud")

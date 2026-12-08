@@ -1,25 +1,26 @@
 // Top-level component: holds the shared state and lays out the page.
 //
 //   App
-//   ├── UserPanel         pick a user, see profile
+//   ├── PersonPanel       pick a person (person_id), see profile
 //   │   └── HistoryTable  recent transactions
-//   ├── TransactionForm   enter a transaction
-//   ├── ResultPanel       verdict, probability, reasons
+//   ├── TransactionForm   enter the transaction fields, send them as JSON
+//   ├── ResultPanel       fraud / legit verdict, probability, reasons
 //   └── ModelInfo         model metrics + reset button
 
 import { useCallback, useEffect, useState } from "react";
 import { api } from "./api.js";
-import UserPanel from "./components/UserPanel.jsx";
+import PersonPanel from "./components/PersonPanel.jsx";
 import TransactionForm from "./components/TransactionForm.jsx";
 import ResultPanel from "./components/ResultPanel.jsx";
 import ModelInfo from "./components/ModelInfo.jsx";
 
 export default function App() {
-  const [meta, setMeta] = useState(null);         // cities, categories, channels, threshold
-  const [users, setUsers] = useState([]);
-  const [userId, setUserId] = useState("");
-  const [userData, setUserData] = useState(null); // { profile, stats, recent_transactions }
-  const [result, setResult] = useState(null);     // last prediction
+  const [meta, setMeta] = useState(null);             // transaction types, currencies, threshold
+  const [persons, setPersons] = useState([]);
+  const [personId, setPersonId] = useState("");
+  const [personData, setPersonData] = useState(null); // { profile, stats, recent_transactions }
+  const [result, setResult] = useState(null);         // last prediction
+  const [nextId, setNextId] = useState("");           // ID the system will give the next transaction
   const [highlightId, setHighlightId] = useState(null);
   const [error, setError] = useState("");
   const [theme, setTheme] = useState(
@@ -32,54 +33,58 @@ export default function App() {
     try { localStorage.setItem("theme", theme); } catch { /* storage unavailable */ }
   }, [theme]);
 
-  // Load dropdown options and the user list once on start-up.
+  // Load dropdown options and the person list once on start-up.
   useEffect(() => {
-    Promise.all([api.meta(), api.users()])
-      .then(([m, u]) => {
+    Promise.all([api.meta(), api.persons(), api.nextTransactionId()])
+      .then(([m, p, n]) => {
         setMeta(m);
-        setUsers(u);
+        setPersons(p);
+        setNextId(n.transaction_id);
       })
       .catch((e) =>
         setError(`Could not reach the backend. Is "python backend/app.py" running? (${e.message})`)
       );
   }, []);
 
-  const loadUser = useCallback(async (id) => {
+  const loadPerson = useCallback(async (id) => {
     if (!id) {
-      setUserData(null);
+      setPersonData(null);
       return;
     }
-    setUserData(await api.user(id));
+    setPersonData(await api.person(id));
   }, []);
 
-  function selectUser(id) {
-    setUserId(id);
+  function selectPerson(id) {
+    setPersonId(id);
     setResult(null);
     setHighlightId(null);
     setError("");
-    loadUser(id).catch((e) => setError(e.message));
+    loadPerson(id).catch((e) => setError(e.message));
   }
 
+  // txn is the JSON body: the six input fields (the backend assigns transaction_id).
   async function checkTransaction(txn) {
     setError("");
-    const r = await api.predict({ user_id: userId, ...txn });
+    const r = await api.predict(txn);
     setResult(r);
+    setNextId(r.next_transaction_id);
     setHighlightId(r.transaction.transaction_id);
-    await loadUser(userId); // refresh history so the new transaction appears
+    await loadPerson(personId); // refresh history so the new transaction appears
   }
 
   async function resetAppTransactions() {
     await api.reset();
+    setNextId((await api.nextTransactionId()).transaction_id);
     setResult(null);
     setHighlightId(null);
-    await loadUser(userId);
+    await loadPerson(personId);
   }
 
   return (
     <>
       <header className="topbar">
         <h1>🛡️ Transaction Fraud Detection</h1>
-        <span className="subtitle">Machine-learning powered · runs on localhost</span>
+        <span className="subtitle">Card purchases · bank, Zelle & cross-currency transfers</span>
         <button
           type="button"
           className="theme-toggle"
@@ -91,12 +96,13 @@ export default function App() {
       </header>
 
       <main className="layout">
-        <UserPanel
-          users={users}
-          userId={userId}
-          userData={userData}
+        <PersonPanel
+          meta={meta}
+          persons={persons}
+          personId={personId}
+          personData={personData}
           highlightId={highlightId}
-          onSelect={selectUser}
+          onSelect={selectPerson}
         />
 
         <section className="card">
@@ -104,13 +110,15 @@ export default function App() {
           {meta && (
             <TransactionForm
               meta={meta}
-              profile={userData?.profile}
+              personId={personId}
+              nextId={nextId}
+              profile={personData?.profile}
               onSubmit={checkTransaction}
               onError={setError}
             />
           )}
-          {result && <ResultPanel result={result} />}
           {error && <div className="error">{error}</div>}
+          {result && <ResultPanel result={result} />}
         </section>
       </main>
 

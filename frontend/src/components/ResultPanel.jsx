@@ -1,21 +1,23 @@
 export default function ResultPanel({ result }) {
-  const { is_fraud, fraud_probability: p, threshold, reasons, features } = result;
+  const { transaction, prediction, fraud_probability: p, threshold, reasons, features } = result;
+  const isFraud = prediction === "fraud";
   const pct = (x) => (x * 100).toFixed(1) + "%";
 
   return (
     <div className="result">
-      <div className={`verdict ${is_fraud ? "bad" : "ok"}`}>
-        {is_fraud ? "⚠️ FRAUD SUSPECTED" : "✅ Looks legitimate"}
+      <div className={`verdict ${isFraud ? "bad" : "ok"}`}>
+        {isFraud ? "⚠️ FRAUD" : "✅ LEGIT"}
+        <span className="verdict-id mono">{transaction.transaction_id}</span>
       </div>
 
       <div className="prob">
         <div className="prob-label">
           Fraud probability: <strong>{pct(p)}</strong>{" "}
-          <span className="muted">(flagged at ≥ {(threshold * 100).toFixed(0)}%)</span>
+          <span className="muted">(marked fraud at ≥ {(threshold * 100).toFixed(0)}%)</span>
         </div>
         <div className="bar">
           <div className="bar-fill"
-               style={{ width: pct(p), background: is_fraud ? "var(--bad)" : "var(--ok)" }} />
+               style={{ width: pct(p), background: isFraud ? "var(--bad)" : "var(--ok)" }} />
           <div className="bar-mark" style={{ left: threshold * 100 + "%" }} />
         </div>
       </div>
@@ -26,7 +28,7 @@ export default function ResultPanel({ result }) {
       </ul>
 
       <details>
-        <summary>Features sent to the model</summary>
+        <summary>Features computed for the model</summary>
         <pre>{JSON.stringify(features, null, 2)}</pre>
       </details>
     </div>

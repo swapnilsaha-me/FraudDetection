@@ -1,9 +1,9 @@
-import { money, pretty } from "../utils.js";
+import { money, typeLabel } from "../utils.js";
 
-export default function HistoryTable({ rows, highlightId }) {
+export default function HistoryTable({ rows, highlightId, meta }) {
   let body;
   if (!rows) {
-    body = <EmptyRow text="Select a user to see history." />;
+    body = <EmptyRow text="Select a person to see their history." />;
   } else if (rows.length === 0) {
     body = <EmptyRow text="No transactions." />;
   } else {
@@ -12,10 +12,10 @@ export default function HistoryTable({ rows, highlightId }) {
       return (
         <tr key={t.transaction_id} className={t.transaction_id === highlightId ? "new-row" : ""}>
           <td>{t.timestamp.replace("T", " ")}</td>
-          <td>{money(t.amount)}</td>
-          <td>{pretty(t.category)}</td>
-          <td>{t.city}</td>
-          <td>{pretty(t.channel)}</td>
+          <td className="mono">{t.transaction_id}</td>
+          <td className="wrap">{typeLabel(meta, t.transaction_type)}</td>
+          <td>{money(t.amount_usd)}</td>
+          <td className="mono">{t.original_currency} → {t.receiving_currency}</td>
           <td>
             <span className={`badge ${fraud ? "bad" : "ok"}`}>{fraud ? "Fraud" : "Legit"}</span>
             {t.source === "app" && (
@@ -32,7 +32,7 @@ export default function HistoryTable({ rows, highlightId }) {
       <table>
         <thead>
           <tr>
-            <th>Time</th><th>Amount</th><th>Category</th><th>City</th><th>Channel</th><th>Status</th>
+            <th>Time</th><th>Transaction ID</th><th>Type</th><th>Amount</th><th>Currency</th><th>Status</th>
           </tr>
         </thead>
         <tbody>{body}</tbody>

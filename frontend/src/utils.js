@@ -14,3 +14,28 @@ export function toLocalInput(date) {
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   return d.toISOString().slice(0, 16);
 }
+
+// "EUR" -> "Euro" (uses the browser's built-in currency names)
+let currencyNames;
+try {
+  currencyNames = new Intl.DisplayNames(["en"], { type: "currency" });
+} catch {
+  currencyNames = null;
+}
+export const currencyName = (code) => currencyNames?.of(code) ?? code;
+
+// "MX" -> "Mexico"
+let regionNames;
+try {
+  regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+} catch {
+  regionNames = null;
+}
+export const countryName = (code) => regionNames?.of(code) ?? code;
+
+// "credit_card:chase" -> "Credit card purchase (Chase)"; falls back to the raw value.
+export function typeLabel(meta, value) {
+  return meta?.transaction_types.find((t) => t.value === value)?.label ?? pretty(value);
+}
+
+export const typeGroup = (value) => String(value).split(":")[0];

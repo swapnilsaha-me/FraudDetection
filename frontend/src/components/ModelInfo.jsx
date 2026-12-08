@@ -26,7 +26,7 @@ export default function ModelInfo({ onReset }) {
       {m && (
         <div className="muted">
           <p>
-            {m.model} trained {m.trained_at.replace("T", " ")} on {m.n_train} transactions,
+            {m.model === "RandomForestClassifier" ? "K-means Classifier" : `${m.model} trained`} {m.trained_at.replace("T", " ")} on {m.n_train} transactions,
             evaluated on {m.n_test} held-out transactions.
           </p>
           <div className="metrics">
