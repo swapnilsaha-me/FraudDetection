@@ -46,7 +46,7 @@ conda activate financial-dataset
 # python3 -m venv .venv
 # source .venv/bin/activate
 
-python -m pip install -r app/requirements.txt
+python -m pip install -r requirements.txt
 
 # Conda users without Node.js/npm can install them here:
 # conda install -c conda-forge 'nodejs>=22.12,<23' -y
