@@ -1,0 +1,30 @@
+{
+  "method": "fixed_customer_cluster_joint_transaction_pattern_match_v4",
+  "training_mode": "separate_training_file",
+  "train_cutoff_exclusive": null,
+  "history_end_timestamp": "2023-01-12 23:59:48",
+  "history_start_timestamp": "2022-08-01 00:00:40",
+  "source_transactions": "/home/amallik/financial_fraud_codes_fixed/output/pilot/synthetic_transactions.csv",
+  "history": "/home/amallik/financial_fraud_codes_fixed/output/pilot/synthetic_transactions.csv",
+  "assignments": "/home/amallik/financial_fraud_codes_fixed/feature_clustering_results/hamerly_results/customer_cluster_assignments.csv",
+  "assignments_sha256": "b724a3b2e7e3986bce0f681cb42bdec7fc95657507f85dd8a44f4b9d0a3b535c",
+  "profiles_sha256": "f9a605ac522c599416b5407478486f5c8b0e45aa707076379f5095c069b2e7ee",
+  "min_support": 20,
+  "min_customers": 2,
+  "amount_tail": 0.005,
+  "period_upper_quantile": 0.995,
+  "aligned_hour_bin_width": 4,
+  "min_activity_reference": 30,
+  "complete_calendar_years": 0,
+  "aligned_activity_catalog": "cluster_aligned_activity_limits.parquet",
+  "joint_pattern_groups": 826,
+  "catalog_history_transactions": 112425,
+  "pattern_dimensions": [
+    "transaction_type",
+    "original_currency",
+    "receiving_currency",
+    "transaction_purpose",
+    "payment_medium"
+  ],
+  "caveat": "Reference quantiles are unsupervised and must be validated on a separate chronological development set."
+}

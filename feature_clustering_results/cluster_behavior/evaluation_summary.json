@@ -1,0 +1,18 @@
+{
+  "label_interpretation": "SYNTHETIC_INJECTED_BEHAVIORAL_SCENARIO_NOT_BANK_FRAUD",
+  "total_transactions": 100000,
+  "evaluated_transactions": 97550,
+  "unscorable_transactions": 2450,
+  "coverage_fraction": 0.9755,
+  "TP": 47545,
+  "TN": 113,
+  "FP": 49887,
+  "FN": 5,
+  "accuracy_on_scorable": 0.48854946181445413,
+  "precision": 0.48798136135971754,
+  "recall": 0.9998948475289169,
+  "specificity": 0.00226,
+  "f1": 0.6558745223544992,
+  "balanced_accuracy": 0.5010774237644584,
+  "warning": "Metrics on a previously inspected holdout are exploratory; a new untouched holdout is required for the final claim."
+}
